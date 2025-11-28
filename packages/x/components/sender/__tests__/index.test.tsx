@@ -142,6 +142,78 @@ describe('Sender Component', () => {
     const { container } = render(<Sender readOnly />);
     expect(container.querySelector('textarea')).toHaveAttribute('readonly');
   });
+
+  describe('maxLength and showCount', () => {
+    it('should apply maxLength to textarea', () => {
+      const { container } = render(<Sender maxLength={100} />);
+      const textarea = container.querySelector('textarea');
+      expect(textarea).toHaveAttribute('maxlength', '100');
+    });
+
+    it('should not show count when only maxLength is provided', () => {
+      const { container } = render(<Sender maxLength={100} />);
+      expect(container.querySelector('.ant-sender-count')).toBeFalsy();
+    });
+
+    it('should not show count when only showCount is provided', () => {
+      const { container } = render(<Sender showCount />);
+      expect(container.querySelector('.ant-sender-count')).toBeFalsy();
+    });
+
+    it('should show count when both maxLength and showCount are provided', () => {
+      const { container } = render(<Sender maxLength={100} showCount />);
+      const countElement = container.querySelector('.ant-sender-count');
+      expect(countElement).toBeTruthy();
+      expect(countElement).toHaveTextContent('0/100');
+    });
+
+    it('should update count when value changes', () => {
+      const { container, getByRole } = render(<Sender maxLength={100} showCount />);
+      const textarea = getByRole('textbox');
+      
+      fireEvent.change(textarea, { target: { value: 'Hello' } });
+      
+      const countElement = container.querySelector('.ant-sender-count');
+      expect(countElement).toHaveTextContent('5/100');
+    });
+
+    it('should show correct count with defaultValue', () => {
+      const { container } = render(
+        <Sender maxLength={100} showCount defaultValue="Hello World" />
+      );
+      const countElement = container.querySelector('.ant-sender-count');
+      expect(countElement).toHaveTextContent('11/100');
+    });
+
+    it('should show count in footer area', () => {
+      const { container } = render(<Sender maxLength={100} showCount />);
+      const footer = container.querySelector('.ant-sender-footer');
+      expect(footer).toBeTruthy();
+      expect(footer?.querySelector('.ant-sender-count')).toBeTruthy();
+    });
+
+    it('should combine count with custom footer', () => {
+      const { container, getByText } = render(
+        <Sender
+          maxLength={50}
+          showCount
+          footer={(_, { components }) => {
+            const { SendButton } = components;
+            return (
+              <div>
+                <div>Custom Footer</div>
+                <SendButton />
+              </div>
+            );
+          }}
+        />
+      );
+      
+      expect(getByText('Custom Footer')).toBeInTheDocument();
+      expect(container.querySelector('.ant-sender-count')).toHaveTextContent('0/50');
+    });
+  });
+
   describe('footer', () => {
     it('footer width function', () => {
       const onSubmit = jest.fn();

@@ -98,7 +98,7 @@ export type EventType =
   | React.FormEvent<HTMLTextAreaElement>
   | React.ChangeEvent<HTMLTextAreaElement>;
 export interface SenderProps
-  extends Pick<TextareaProps, 'placeholder' | 'onKeyUp' | 'onFocus' | 'onBlur'> {
+  extends Pick<TextareaProps, 'placeholder' | 'onKeyUp' | 'onFocus' | 'onBlur' | 'maxLength'> {
   prefixCls?: string;
   defaultValue?: string;
   value?: string;
@@ -125,6 +125,7 @@ export interface SenderProps
   suffix?: BaseNode | NodeRender;
   header?: BaseNode | NodeRender;
   autoSize?: boolean | { minRows?: number; maxRows?: number };
+  showCount?: boolean;
 }
 
 export type SenderRef = Omit<TextAreaRef, 'nativeElement'> &

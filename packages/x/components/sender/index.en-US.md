@@ -60,6 +60,8 @@ Common props ref：[Common props](/docs/react/common-props)
 | onCancel | Callback for clicking the cancel button | () => void | - | - |
 | onPasteFile | Callback for pasting files | (files: FileList) => void | - | - |
 | autoSize | Auto-adjust content height, can be set to true \| false or object: { minRows: 2, maxRows: 6 } | boolean \| { minRows?: number; maxRows?: number } | { maxRows: 8 } | - |
+| maxLength | Maximum length of the input box | number | - | - |
+| showCount | Whether to display character count | boolean | false | - |
 | slotConfig | Slot configuration, after configuration the input box will switch to slot mode, supporting structured input. In this mode, `value` and `defaultValue` configurations will be invalid. | SlotConfigType[] | - | - |
 
 ```typescript | pure

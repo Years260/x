@@ -26,6 +26,8 @@ const Demo: React.FC = () => {
       <Sender
         loading={loading}
         value={value}
+        maxLength={100}
+        showCount
         onChange={(v) => {
           setValue(v);
         }}
