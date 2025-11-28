@@ -79,6 +79,8 @@ const ForwardSender = React.forwardRef<SenderRef, SenderProps>((props, ref) => {
     placeholder,
     onFocus,
     onBlur,
+    maxLength,
+    showCount = false,
     ...restProps
   } = props;
 
@@ -220,6 +222,26 @@ const ForwardSender = React.forwardRef<SenderRef, SenderProps>((props, ref) => {
       : header || null;
 
   // ============================ Footer ============================
+  const renderCount = () => {
+    if (!showCount || !maxLength) {
+      return null;
+    }
+    return (
+      <div
+        className={`${prefixCls}-count`}
+        style={{
+          color: 'rgba(0, 0, 0, 0.45)',
+          fontSize: '12px',
+          lineHeight: '20px',
+          textAlign: 'right',
+          padding: '4px 0',
+        }}
+      >
+        {innerValue.length}/{maxLength}
+      </div>
+    );
+  };
+
   const footerNode =
     typeof footer === 'function'
       ? footer(actionNode, { components: sharedRenderComponents })
@@ -262,6 +284,8 @@ const ForwardSender = React.forwardRef<SenderRef, SenderProps>((props, ref) => {
       placeholder,
       onFocus,
       onBlur,
+      maxLength,
+      showCount,
       ...restProps,
     }),
     [
@@ -284,6 +308,8 @@ const ForwardSender = React.forwardRef<SenderRef, SenderProps>((props, ref) => {
       placeholder,
       onFocus,
       onBlur,
+      maxLength,
+      showCount,
       restProps,
     ],
   );
@@ -363,7 +389,7 @@ const ForwardSender = React.forwardRef<SenderRef, SenderProps>((props, ref) => {
               </div>
             )}
           </div>
-          {footerNode && (
+          {(footerNode || showCount) && (
             <div
               className={classnames(
                 `${prefixCls}-footer`,
@@ -375,6 +401,7 @@ const ForwardSender = React.forwardRef<SenderRef, SenderProps>((props, ref) => {
                 ...styles.footer,
               }}
             >
+              {renderCount()}
               {footerNode}
             </div>
           )}

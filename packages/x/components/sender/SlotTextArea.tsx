@@ -62,6 +62,7 @@ const SlotTextArea = React.forwardRef<SlotTextAreaRef>((_, ref) => {
     onFocus,
     onBlur,
     slotConfig,
+    maxLength,
     ...restProps
   } = React.useContext(SenderContext);
   const slotConfigRef = useRef<SlotConfigType[]>([...(slotConfig || [])]);
@@ -153,6 +154,7 @@ const SlotTextArea = React.forwardRef<SlotTextAreaRef>((_, ref) => {
               variant="borderless"
               value={value || ''}
               tabIndex={0}
+              maxLength={typeof maxLength === 'number' ? maxLength : undefined}
               onChange={(e) => {
                 updateSlot(node.key as string, e.target.value, e as unknown as EventType);
               }}

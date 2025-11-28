@@ -44,6 +44,7 @@ const TextArea = React.forwardRef<TextAreaRef>((_, ref) => {
     placeholder,
     onFocus,
     onBlur,
+    maxLength,
     ...restProps
   } = React.useContext(SenderContext);
 
@@ -188,6 +189,7 @@ const TextArea = React.forwardRef<TextAreaRef>((_, ref) => {
       placeholder={placeholder}
       onFocus={onFocus}
       onBlur={onBlur}
+      maxLength={maxLength}
     />
   );
 });

@@ -760,12 +760,118 @@ describe('Sender.SlotTextArea', () => {
       });
     });
 
-    describe('Memory & Cleanup', () => {
-      it('should cleanup on unmount', () => {
-        const { unmount } = render(<Sender slotConfig={mockSlotConfig} />);
+  describe('Memory & Cleanup', () => {
+    it('should cleanup on unmount', () => {
+      const { unmount } = render(<Sender slotConfig={mockSlotConfig} />);
 
-        expect(() => unmount()).not.toThrow();
-      });
+      expect(() => unmount()).not.toThrow();
     });
   });
+
+  describe('maxLength and showCount with slotConfig', () => {
+    it('should apply maxLength to input slots', () => {
+      const slotConfig: SlotConfigType[] = [
+        {
+          type: 'input',
+          key: 'testInput',
+          props: { placeholder: 'Enter text', defaultValue: 'test' },
+        },
+      ];
+      const { container } = render(<Sender slotConfig={slotConfig} maxLength={50} />);
+      const input = container.querySelector('input[data-slot-input="testInput"]');
+      expect(input).toHaveAttribute('maxlength', '50');
+    });
+
+    it('should show count with slotConfig when maxLength and showCount provided', () => {
+      const slotConfig: SlotConfigType[] = [
+        { type: 'text', value: 'Hello' },
+        {
+          type: 'input',
+          key: 'name',
+          props: { placeholder: 'Enter name', defaultValue: 'World' },
+        },
+      ];
+      const { container } = render(
+        <Sender slotConfig={slotConfig} maxLength={100} showCount />
+      );
+      
+      const countElement = container.querySelector('.ant-sender-count');
+      expect(countElement).toBeTruthy();
+      expect(countElement).toHaveTextContent('10/100'); // "Hello" + "World" = 10 chars
+    });
+
+    it('should update count when slot input changes', () => {
+      const slotConfig: SlotConfigType[] = [
+        {
+          type: 'input',
+          key: 'testInput',
+          props: { placeholder: 'Enter text' },
+        },
+      ];
+      const { container, getByPlaceholderText } = render(
+        <Sender slotConfig={slotConfig} maxLength={50} showCount />
+      );
+      
+      const input = getByPlaceholderText('Enter text');
+      fireEvent.change(input, { target: { value: 'New content' } });
+      
+      const countElement = container.querySelector('.ant-sender-count');
+      expect(countElement).toHaveTextContent('11/50');
+    });
+
+    it('should handle empty slotConfig with maxLength and showCount', () => {
+      const { container } = render(
+        <Sender slotConfig={[]} maxLength={30} showCount />
+      );
+      
+      const countElement = container.querySelector('.ant-sender-count');
+      expect(countElement).toBeTruthy();
+      expect(countElement).toHaveTextContent('0/30');
+    });
+
+    it('should calculate total length correctly with mixed slot types', () => {
+      const slotConfig: SlotConfigType[] = [
+        { type: 'text', value: 'Prefix ' },
+        {
+          type: 'input',
+          key: 'input1',
+          props: { defaultValue: 'test' },
+        },
+        { type: 'text', value: ' suffix' },
+      ];
+      const { container } = render(
+        <Sender slotConfig={slotConfig} maxLength={50} showCount />
+      );
+      
+      const countElement = container.querySelector('.ant-sender-count');
+      expect(countElement).toHaveTextContent('17/50'); // "Prefix test suffix" = 17 chars
+    });
+
+    it('should handle custom slot values in count calculation', () => {
+      const slotConfig: SlotConfigType[] = [
+        {
+          type: 'custom',
+          key: 'custom1',
+          customRender: (value: any, onChange: (value: any) => void) => (
+            <input
+              data-testid="custom-input"
+              value={value || 'default'}
+              onChange={(e) => onChange(e.target.value)}
+            />
+          ),
+          formatResult: (v: any) => `custom-${v}`,
+        },
+      ];
+      const { container, getByTestId } = render(
+        <Sender slotConfig={slotConfig} maxLength={50} showCount />
+      );
+      
+      const input = getByTestId('custom-input');
+      fireEvent.change(input, { target: { value: 'value' } });
+      
+      const countElement = container.querySelector('.ant-sender-count');
+      expect(countElement).toHaveTextContent('12/50'); // "custom-value" = 12 chars
+    });
+  });
+});
 });
